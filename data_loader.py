@@ -4,10 +4,34 @@ All pages import from here — never duplicate this logic in page files.
 """
 
 import json
+import os
+import urllib.request
 import pandas as pd
 import numpy as np
 import statsmodels.api as sm
 import streamlit as st
+
+def ensure_data_files():
+    """
+    Auto-download myFutureNC data files on first boot if not present.
+    Runs silently — no user-facing messages.
+    Called at the start of load_merged() and load_trends().
+    """
+    files = {
+        "data/myfuturenc_2026.xlsx": (
+            "https://dashboard.myfuturenc.org/wp-content/uploads/"
+            "2026/07/2026_MFNC_Attainment_Profile_Data_Summary.xlsx"
+        ),
+        "data/myfuturenc_trends.xlsx": (
+            "https://dashboard.myfuturenc.org/wp-content/uploads/"
+            "2026/07/2026_MFNC_Attainment_Trends_Workbook.xlsx"
+        ),
+    }
+    os.makedirs("data", exist_ok=True)
+    for local_path, url in files.items():
+        if not os.path.exists(local_path):
+            urllib.request.urlretrieve(url, local_path)
+
 
 # ── File paths ─────────────────────────────────────────────────────────────
 POVERTY_CACHE = "data/nc_poverty_trends.csv"
@@ -77,6 +101,7 @@ def load_merged():
     df has one row per NC county with education + poverty metrics, OLS
     residuals, and FIPS codes.
     """
+    ensure_data_files()
     if not _check_file(EDU_FILE) or not _check_file(POVERTY_CACHE):
         return None, None, None
 
@@ -170,6 +195,7 @@ def load_trends():
     Known metrics (subject to actual sheet structure):
       grad_rate, math_prof, read_prof, absenteeism, fafsa_rate
     """
+    ensure_data_files()
     if not _check_file(TRENDS_FILE):
         return None
 
