@@ -1,0 +1,8 @@
+.DS_Store
+__pycache__/
+*.pyc
+data/myfuturenc_2026.xlsx
+data/myfuturenc_trends.xlsx
+data/nc_education_poverty_merged.csv
+.ipynb_checkpoints/
+.claude/
